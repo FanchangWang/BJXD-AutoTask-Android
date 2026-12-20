@@ -1,6 +1,8 @@
 package com.guyuexuan.bjxd.ui
 
 import android.content.res.Configuration
+import android.webkit.CookieManager
+import android.webkit.WebStorage
 import android.webkit.WebView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -68,6 +70,7 @@ fun AddUserScreen(
     onBack: () -> Unit,
     onTokenDetected: (String) -> Unit,
     detectedIsUpdate: Boolean,
+    addRound: Long,
     onContinueAdd: () -> Unit,
     onBackToHome: () -> Unit,
     onTokenSubmit: (String) -> Unit,
@@ -101,6 +104,7 @@ fun AddUserScreen(
                         error = error,
                         detectionStopped = detectedUser != null,
                         onTokenDetected = onTokenDetected,
+                        resetRound = addRound,
                         modifier = Modifier.weight(1f),
                     )
                 } else {
@@ -174,12 +178,15 @@ fun AddUserScreen(
     }
 }
 
+private const val LOGIN_URL = "https://bm2-wx.bluemembers.com.cn/browser/login"
+
 @Composable
 private fun LoginContent(
     busy: Boolean,
     error: String,
     detectionStopped: Boolean,
     onTokenDetected: (String) -> Unit,
+    resetRound: Long,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -187,6 +194,20 @@ private fun LoginContent(
 
     DisposableEffect(Unit) {
         onDispose { webView.destroy() }
+    }
+
+    // 继续添加：清掉上一个账号的 Cookie、本地存储与缓存，回到未登录的登录页
+    LaunchedEffect(resetRound) {
+        if (resetRound == 0L) return@LaunchedEffect
+        CookieManager.getInstance().apply {
+            removeAllCookies(null)
+            flush()
+        }
+        WebStorage.getInstance().deleteAllData()
+        webView.clearCache(true)
+        webView.clearHistory()
+        webView.evaluateJavascript("localStorage.clear()", null)
+        webView.loadUrl(LOGIN_URL)
     }
 
     LaunchedEffect(detectionStopped) {
@@ -220,7 +241,7 @@ private fun LoginContent(
             factory = {
                 webView.settings.javaScriptEnabled = true
                 webView.settings.domStorageEnabled = true
-                webView.loadUrl("https://bm2-wx.bluemembers.com.cn/browser/login")
+                webView.loadUrl(LOGIN_URL)
                 webView
             },
             modifier = Modifier
@@ -347,6 +368,7 @@ private fun AddUserScreenLightPreview() = PreviewTheme(false) {
         onBack = {},
         onTokenDetected = {},
         detectedIsUpdate = false,
+        addRound = 0L,
         onContinueAdd = {},
         onBackToHome = {},
         onTokenSubmit = {},
@@ -364,6 +386,7 @@ private fun AddUserScreenDarkPreview() = PreviewTheme(true) {
         onBack = {},
         onTokenDetected = {},
         detectedIsUpdate = false,
+        addRound = 0L,
         onContinueAdd = {},
         onBackToHome = {},
         onTokenSubmit = {},

@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.guyuexuan.bjxd.model.User
@@ -38,6 +39,9 @@ class AddUserActivity : ComponentActivity() {
     private var failedToken: String? = null
     private var ignoredToken: String? = null
 
+    /** 每点一次「继续添加其他账号」自增，通知 WebView 清会话并回到登录页 */
+    private var addRound by mutableLongStateOf(0L)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -52,12 +56,16 @@ class AddUserActivity : ComponentActivity() {
                     error = error,
                     detectedUser = detectedUser,
                     detectedIsUpdate = detectedIsUpdate,
+                    addRound = addRound,
                     onBack = { finish() },
                     onTokenDetected = { token -> onDetectedToken(token) },
                     onContinueAdd = {
-                        // 当前账号已自动添加并忽略；关闭弹窗继续检测下一个登录账号
+                        // 当前账号已自动添加并忽略；关闭弹窗、清掉旧会话后回到登录页，继续检测下一个账号
                         detectedUser = null
                         detectedToken = null
+                        detectedIsUpdate = false
+                        error = ""
+                        addRound++
                     },
                     onBackToHome = { finish() },
                     onTokenSubmit = { token ->

@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -127,6 +129,7 @@ fun MainScreen(
             }
             item {
                 Row(
+                    modifier = Modifier.height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
                 ) {
                     EntryCard(
@@ -134,14 +137,18 @@ fun MainScreen(
                         description = "在网页登录后自动获取账号",
                         icon = Icons.Outlined.Smartphone,
                         onClick = onAddByLogin,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                     )
                     EntryCard(
                         title = "粘贴 Token",
                         description = "已有 Token 时直接添加",
                         icon = Icons.Outlined.Key,
                         onClick = onAddByToken,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                     )
                 }
             }
@@ -381,7 +388,7 @@ private fun AccountCard(
 @Composable
 private fun MainScreenLightPreview() = PreviewTheme(false) {
     MainScreen(
-        appTitle = "北京现代每日任务 v2.0",
+        appTitle = "北京现代每日任务 v2.1",
         taskRunning = false,
         showSyncConfirm = false,
         users = listOf(com.guyuexuan.bjxd.model.User("token", "李女士", "13800000000", "hid")),
@@ -396,7 +403,7 @@ private fun MainScreenLightPreview() = PreviewTheme(false) {
 @Composable
 private fun MainScreenDarkPreview() = PreviewTheme(true) {
     MainScreen(
-        appTitle = "北京现代每日任务 v2.0",
+        appTitle = "北京现代每日任务 v2.1",
         taskRunning = true,
         showSyncConfirm = true,
         users = emptyList(),
